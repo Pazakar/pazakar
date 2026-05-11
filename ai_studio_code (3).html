@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire - Battle Royale</title>
+    <!-- Google Fonts for Gaming Vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@400;600;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- CSS VARIABLES --- */
+        :root {
+            --primary-color: #ff9900;
+            --secondary-color: #ff3300;
+            --dark-bg: #0b0b0b;
+            --text-light: #ffffff;
+        }
+
+        /* --- RESET & BASIC SETUP --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* --- NAVBAR --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Teko', sans-serif;
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 10px var(--secondary-color);
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            text-transform: uppercase;
+            transition: 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .btn-download {
+            background: linear-gradient(45deg, var(--secondary-color), var(--primary-color));
+            padding: 10px 25px;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            text-transform: uppercase;
+            cursor: pointer;
+            transform: skewX(-15deg);
+            transition: 0.3s;
+            box-shadow: 0 0 15px rgba(255, 51, 0, 0.6);
+        }
+
+        .btn-download span {
+            display: inline-block;
+            transform: skewX(15deg); /* Un-skew text */
+        }
+
+        .btn-download:hover {
+            box-shadow: 0 0 25px rgba(255, 153, 0, 1);
+            transform: skewX(-15deg) scale(1.05);
+        }
+
+        /* --- HERO SECTION (3D EFFECT) --- */
+        .hero {
+            position: relative;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 10%;
+            /* Gritty background image */
+            background: radial-gradient(circle, rgba(20,20,20,0.8) 0%, rgba(0,0,0,1) 100%), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-1.2.1&auto=format&fit=crop&w=1950&q=80') no-repeat center center/cover;
+            overflow: hidden;
+        }
+
+        .hero-text {
+            max-width: 500px;
+            z-index: 10;
+        }
+
+        .hero-text h1 {
+            font-family: 'Teko', sans-serif;
+            font-size: 6rem;
+            line-height: 1;
+            background: -webkit-linear-gradient(45deg, #ff9900, #ff3300);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0px 10px 20px rgba(255,51,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .hero-text p {
+            font-size: 1.1rem;
+            color: #ccc;
+            margin-bottom: 30px;
+        }
+
+        /* 3D Character Container */
+        .hero-3d-container {
+            position: relative;
+            width: 500px;
+            height: 600px;
+            perspective: 1000px; /* Crucial for 3D effect */
+            z-index: 5;
+        }
+
+        .character-3d {
+            width: 100%;
+            height: 100%;
+            /* Replace this URL with a transparent PNG of Kelly, Alok, or Hayato */
+            background: url('https://freepngimg.com/thumb/pubg/82823-outerwear-mercenary-online-battlegrounds-playerunknowns-fire-free.png') no-repeat center bottom;
+            background-size: contain;
+            transition: transform 0.1s ease-out;
+            filter: drop-shadow(0 20px 30px rgba(255, 51, 0, 0.5));
+            transform-style: preserve-3d;
+        }
+
+        /* Flying sparks effect */
+        .spark {
+            position: absolute;
+            background: var(--primary-color);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--primary-color), 0 0 20px var(--secondary-color);
+            animation: float 4s infinite linear;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100vh) scale(0); opacity: 0; }
+        }
+
+        /* --- FEATURES SECTION --- */
+        .features {
+            padding: 100px 10%;
+            text-align: center;
+            background: #111;
+        }
+
+        .features h2 {
+            font-family: 'Teko', sans-serif;
+            font-size: 4rem;
+            color: white;
+            margin-bottom: 50px;
+        }
+
+        .cards-container {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            width: 300px;
+            padding: 30px;
+            background: linear-gradient(135deg, #1f1f1f, #0a0a0a);
+            border-radius: 15px;
+            border: 1px solid #333;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            box-shadow: 0 15px 30px rgba(255, 51, 0, 0.4);
+        }
+
+        .card h3 {
+            font-family: 'Teko', sans-serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+            transform: translateZ(50px); /* Pushes text forward in 3D space */
+        }
+
+        .card p {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            transform: translateZ(30px);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hero {
+                flex-direction: column;
+                justify-content: center;
+                text-align: center;
+                padding-top: 100px;
+            }
+            .nav-links { display: none; }
+            .hero-3d-container { width: 300px; height: 400px; margin-top: 30px; }
+            .hero-text h1 { font-size: 4rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <header>
+        <div class="logo">FREE FIRE</div>
+        <ul class="nav-links">
+            <li><a href="#">Home</a></li>
+            <li><a href="#">Characters</a></li>
+            <li><a href="#">Maps</a></li>
+            <li><a href="#">Esports</a></li>
+        </ul>
+        <button class="btn-download"><span>Play Now</span></button>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="hero" id="hero">
+        <div class="hero-text">
+            <h1>SURVIVE THE<br>BATTLE</h1>
+            <p>Drop in, gear up, and be the last one standing. Experience the ultimate survival shooter game on mobile. Booyah!</p>
+            <button class="btn-download" style="font-size: 1.2rem; padding: 15px 40px;"><span>Download Now</span></button>
+        </div>
+
+        <!-- 3D Image Container -->
+        <div class="hero-3d-container">
+            <div class="character-3d" id="character"></div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION (3D CARDS) -->
+    <section class="features">
+        <h2>GAME FEATURES</h2>
+        <div class="cards-container">
+            <div class="card tilt-card">
+                <h3>50 PLAYERS</h3>
+                <p>Fast-paced 10-minute matches. Parachute to your preferred location, stay in the safe zone, and outlast 49 others.</p>
+            </div>
+            <div class="card tilt-card">
+                <h3>CLASH SQUAD</h3>
+                <p>Fast paced 4v4 game mode! Manage your economy, purchase weapons, and defeat the enemy squad.</p>
+            </div>
+            <div class="card tilt-card">
+                <h3>UNIQUE CHARACTERS</h3>
+                <p>Choose from over 40 characters like Alok, Kelly, and Chrono, each with unique abilities to turn the tide.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- JAVASCRIPT FOR 3D EFFECTS -->
+    <script>
+        // 1. 3D Parallax Hover Effect for Main Character
+        const heroSection = document.getElementById('hero');
+        const character = document.getElementById('character');
+
+        heroSection.addEventListener('mousemove', (e) => {
+            const xAxis = (window.innerWidth / 2 - e.pageX) / 20;
+            const yAxis = (window.innerHeight / 2 - e.pageY) / 20;
+            // Apply 3D rotation based on mouse position
+            character.style.transform = `rotateY(${xAxis}deg) rotateX(${yAxis}deg) scale(1.05)`;
+        });
+
+        // Reset position when mouse leaves
+        heroSection.addEventListener('mouseleave', () => {
+            character.style.transform = `rotateY(0deg) rotateX(0deg) scale(1)`;
+            character.style.transition = 'transform 0.5s ease'; // smooth return
+        });
+
+        heroSection.addEventListener('mouseenter', () => {
+            character.style.transition = 'none'; // remove delay when moving
+        });
+
+
+        // 2. 3D Tilt Effect for Feature Cards
+        const tiltCards = document.querySelectorAll('.tilt-card');
+
+        tiltCards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const rotateX = ((y - centerY) / centerY) * -15; // Max 15 deg tilt
+                const rotateY = ((x - centerX) / centerX) * 15;
+                
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.05, 1.05, 1.05)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = `perspective(1000px) rotateX(0) rotateY(0) scale3d(1, 1, 1)`;
+            });
+        });
+
+        // 3. Generate Flying Fire Sparks
+        function createSparks() {
+            for(let i = 0; i < 30; i++) {
+                let spark = document.createElement('div');
+                spark.classList.add('spark');
+                
+                // Randomize size, position, and animation duration
+                let size = Math.random() * 5 + 2;
+                spark.style.width = size + 'px';
+                spark.style.height = size + 'px';
+                spark.style.left = Math.random() * window.innerWidth + 'px';
+                spark.style.bottom = '-10px';
+                spark.style.animationDuration = Math.random() * 3 + 2 + 's';
+                spark.style.animationDelay = Math.random() * 2 + 's';
+                
+                heroSection.appendChild(spark);
+            }
+        }
+        createSparks();
+    </script>
+</body>
+</html>
