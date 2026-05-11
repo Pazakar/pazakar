@@ -1,0 +1,231 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabawan Enterprise Cloud System</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+<style>
+    :root{ --blue:#0284c7; --green:#10b981; --red:#ef4444; --dark:#0f172a; }
+    *{ margin:0; padding:0; box-sizing:border-box; }
+    body{ font-family:Segoe UI, sans-serif; background:#e2e8f0; padding:15px; display:flex; justify-content:center; }
+    .container{ width:100%; max-width:750px; background:white; border-radius:25px; padding:20px; box-shadow:0 10px 30px rgba(0,0,0,0.1); }
+    .title{ text-align:center; margin-bottom:20px; }
+    .title h1{ color:var(--dark); }
+    .input{ width:100%; padding:14px; margin-top:12px; border-radius:12px; border:2px solid #cbd5e1; font-size:15px; }
+    .btn{ width:100%; padding:14px; border:none; border-radius:12px; margin-top:12px; color:white; font-weight:bold; cursor:pointer; }
+    .blue{ background:var(--blue); } .green{ background:var(--green); } .red{ background:var(--red); } .gray{ background:#64748b; }
+    .topbar{ background:var(--dark); color:white; padding:15px; border-radius:15px; display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; }
+    .live{ background:#052e16; color:#4ade80; padding:5px 12px; border-radius:20px; font-size:12px; }
+    .clock{ background:#f1f5f9; padding:15px; border-radius:15px; text-align:center; margin-bottom:15px; }
+    .tabs{ display:flex; gap:10px; margin-top:15px; }
+    .tab{ flex:1; padding:12px; border:none; border-radius:10px; cursor:pointer; font-weight:bold; }
+    .active{ background:var(--blue); color:white; }
+    .table-box{ overflow:auto; margin-top:15px; border:1px solid #e2e8f0; border-radius:15px; max-height:400px; }
+    table{ width:100%; border-collapse:collapse; }
+    th{ background:#f8fafc; padding:12px; font-size:13px; color:#475569; position:sticky; top:0; }
+    td{ padding:12px; border-top:1px solid #f1f5f9; font-size:14px; }
+    .cards{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:20px; }
+    .card{ color:white; padding:20px; border-radius:15px; text-align:center; }
+    .hidden{ display:none; }
+    .action-btn{ border:none; padding:6px 10px; border-radius:8px; color:white; cursor:pointer; font-size:12px; }
+    .delete-btn{ background:red; }
+    .undo-btn{ background:#0284c7; }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <div id="loginPage">
+        <div class="title">
+            <h1>Sabawan Enterprise</h1>
+            <p>Cloud Live Shop Management System</p>
+        </div>
+        <input type="password" id="pin" class="input" placeholder="Enter PIN">
+        <button class="btn blue" onclick="login()">LOGIN</button>
+    </div>
+
+    <div id="mainPage" class="hidden">
+        <div class="topbar">
+            <div><small>Logged In As</small><br><strong id="userName"></strong></div>
+            <div class="live">● LIVE CLOUD</div>
+        </div>
+
+        <div class="clock">
+            <h2 id="liveTime"></h2>
+            <p id="liveDate"></p>
+        </div>
+
+        <select id="worker" class="input">
+            <option>Waseem</option><option>Imran</option><option>Saboor</option>
+            <option>Mustafa</option><option>Zeeshan</option><option>Munir</option>
+            <option>Khayal</option><option>Muzamil</option>
+        </select>
+
+        <input type="number" id="amount" class="input" placeholder="Enter Amount">
+        <button class="btn green" onclick="saveRecord()">SAVE RECORD</button>
+
+        <div class="tabs">
+            <button class="tab active" id="todayTab" onclick="changeTab('today')">TODAY</button>
+            <button class="tab" id="historyTab" onclick="changeTab('history')">HISTORY</button>
+        </div>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr><th>Time</th><th>Worker</th><th>Amount</th><th>Action</th></tr>
+                </thead>
+                <tbody id="tableBody"></tbody>
+            </table>
+        </div>
+
+        <div id="adminPanel" class="hidden">
+            <div class="cards">
+                <div class="card" style="background:#0284c7"><small>Total Revenue</small><h2 id="totalRevenue">0</h2></div>
+                <div class="card" style="background:#0f172a"><small>Shop Share 50%</small><h2 id="shopShare">0</h2></div>
+            </div>
+            <button class="btn red" onclick="downloadPDF()">DOWNLOAD PDF</button>
+            <button class="btn gray" onclick="resetSystem()">RESET SYSTEM</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// FIREBASE CONFIGURATION
+const firebaseConfig = {
+    apiKey: "AIzaSyD3sgJtmjdnW4oPR2dXar160_91a_Bt4gw",
+    authDomain: "pazakar-43410.firebaseapp.com",
+    databaseURL: "https://pazakar-43410-default-rtdb.firebaseio.com/",
+    projectId: "pazakar-43410",
+    storageBucket: "pazakar-43410.firebasestorage.app",
+    messagingSenderId: "906123377564",
+    appId: "1:906123377564:web:f64456e452938fb6b62659"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const recordsRef = db.ref("records");
+
+const OWNER_PIN = "@Sabawan123";
+const WORKERS = {
+    Waseem: "was786", Imran: "imr555", Saboor: "sab444",
+    Mustafa: "mus333", Zeeshan: "zee222", Munir: "mun111",
+    Khayal: "kha111", Muzamil: "Muzamil1"
+};
+
+let currentUser = "";
+let currentTab = "today";
+let records = [];
+
+function login(){
+    const pin = document.getElementById("pin").value;
+    if(pin === OWNER_PIN){ currentUser = "Sabawan"; startApp(); return; }
+    for(let name in WORKERS){
+        if(pin === WORKERS[name]){ currentUser = name; startApp(); return; }
+    }
+    alert("Wrong PIN");
+}
+
+function startApp(){
+    document.getElementById("loginPage").classList.add("hidden");
+    document.getElementById("mainPage").classList.remove("hidden");
+    document.getElementById("userName").innerText = currentUser === "Sabawan" ? "Sabawan (Owner)" : currentUser;
+
+    if(currentUser === "Sabawan"){
+        document.getElementById("adminPanel").classList.remove("hidden");
+    } else {
+        document.getElementById("worker").value = currentUser;
+        document.getElementById("worker").disabled = true;
+    }
+    updateClock();
+    setInterval(updateClock,1000);
+    liveSync();
+}
+
+function updateClock(){
+    const now = new Date();
+    document.getElementById("liveTime").innerText = now.toLocaleTimeString();
+    document.getElementById("liveDate").innerText = now.toDateString();
+}
+
+function saveRecord(){
+    const amount = parseFloat(document.getElementById("amount").value);
+    if(!amount || amount <= 0){ alert("Enter valid amount"); return; }
+    const now = new Date();
+    const record = {
+        worker: document.getElementById("worker").value,
+        amount: amount,
+        date: now.toLocaleDateString(),
+        time: now.toLocaleTimeString(),
+        fullTime: Date.now()
+    };
+    recordsRef.push(record);
+    document.getElementById("amount").value = "";
+}
+
+function liveSync(){
+    recordsRef.on("value", snapshot => {
+        records = [];
+        snapshot.forEach(child => { records.push({ id:child.key, ...child.val() }); });
+        renderTable();
+    });
+}
+
+function changeTab(tab){
+    currentTab = tab;
+    document.getElementById("todayTab").classList.toggle("active", tab === 'today');
+    document.getElementById("historyTab").classList.toggle("active", tab === 'history');
+    renderTable();
+}
+
+function renderTable(){
+    const table = document.getElementById("tableBody");
+    let html = "";
+    let total = 0;
+    const today = new Date().toLocaleDateString();
+    let filtered = records;
+
+    if(currentTab === "today") filtered = records.filter(r => r.date === today);
+    if(currentUser !== "Sabawan") filtered = filtered.filter(r => r.worker === currentUser);
+
+    filtered.sort((a,b)=>b.fullTime - a.fullTime);
+
+    filtered.forEach(record=>{
+        total += record.amount;
+        let action = "";
+        if(currentUser === "Sabawan"){
+            action = `<button class="action-btn delete-btn" onclick="deleteRecord('${record.id}')">Delete</button>`;
+        } else {
+            const diff = (Date.now() - record.fullTime) / 1000 / 60;
+            action = diff <= 5 ? `<button class="action-btn undo-btn" onclick="undoRecord('${record.id}')">Undo</button>` : "Locked";
+        }
+        html += `<tr><td>${record.time}</td><td><strong>${record.worker}</strong></td><td>${record.amount}</td><td>${action}</td></tr>`;
+    });
+
+    table.innerHTML = html;
+    document.getElementById("totalRevenue").innerText = total + " PKR";
+    document.getElementById("shopShare").innerText = (total/2) + " PKR";
+}
+
+function deleteRecord(id){ if(confirm("Delete?")) recordsRef.child(id).remove(); }
+function undoRecord(id){ recordsRef.child(id).remove(); }
+function resetSystem(){ if(confirm("Clear All?")) recordsRef.remove(); }
+
+function downloadPDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.text("Sabawan Enterprise Report", 14, 20);
+    const rows = records.map(r => [r.date, r.time, r.worker, r.amount + " PKR"]);
+    doc.autoTable({ startY:30, head:[["Date", "Time", "Worker", "Amount"]], body:rows });
+    doc.save("Sabawan_Cloud_Report.pdf");
+}
+</script>
+</body>
+</html>
